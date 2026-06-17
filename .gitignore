@@ -1,0 +1,34 @@
+# --- 构建产物 / 依赖 ---
+node_modules/
+dist/
+build/
+*.eext
+*.tsbuildinfo
+
+# --- Node/包管理 ---
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- 运行时 / 缓存 / 日志（不入库，含本机/个人数据）---
+*.log
+she-gateway.log
+part_cache.json
+eda_state.json
+recovery.json
+
+# --- 运行时实战记录（隐私：含具体项目，运行时生成，不入库）---
+memory/L0-episodic/*.json
+
+# --- 系统 / 编辑器 ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

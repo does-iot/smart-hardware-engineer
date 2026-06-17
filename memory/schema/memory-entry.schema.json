@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-hardware-engineer/memory/memory-entry.schema.json",
+  "title": "Memory Entry",
+  "description": "分层网络化记忆的单条条目。L0 通常用 JSON 文件存（每文件一条或一数组）；L1/L2 可用 markdown 承载并在前置块复用同字段。",
+  "type": "object",
+  "required": ["id", "layer", "title", "body", "valence"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "description": "稳定唯一 id，如 L0-20260615-bridge-throttle" },
+    "layer": { "type": "string", "enum": ["L0", "L1", "L2"] },
+    "title": { "type": "string" },
+    "body": { "type": "string", "description": "可复用的具体经验；越精确越好（API 参数/坐标策略/规则值）" },
+    "valence": { "type": "string", "enum": ["positive", "negative"], "description": "这样做有效 / 这样做无效或有害" },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+    "domain": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["jlceda-control", "bridge", "schematic", "pcb", "placement", "routing", "export", "sourcing", "memory", "capability", "firmware", "general"] }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "project": { "type": "string", "description": "项目专属经验填项目名；通用经验留空" },
+    "evidence": { "type": "string", "description": "证据指针：运行/截图/DRC/计数/op-log" },
+    "links": { "type": "array", "items": { "type": "string" }, "description": "相关条目 id（形成图）" },
+    "supersedes": { "type": "array", "items": { "type": "string" }, "description": "取代的旧条目 id" },
+    "status": { "type": "string", "enum": ["active", "deprecated", "contradicted"], "default": "active" },
+    "created_at": { "type": "string" },
+    "last_validated_at": { "type": "string" }
+  }
+}

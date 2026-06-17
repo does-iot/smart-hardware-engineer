@@ -1,0 +1,27 @@
+{
+  "_comment": "唯一 JLCEDA 通道 she-jlceda 的 Codex MCP 配置示例（~/.codex/config.toml）。老的 jlceda-mcp / easyeda-copilot 已替换并删除。详见 references/21-self-built-mcp.md。",
+  "codex_mcp_names": ["she-jlceda", "computer-use"],
+  "she_jlceda": {
+    "_toml": [
+      "[mcp_servers.she-jlceda]",
+      "command = \"/Applications/Codex.app/Contents/Resources/cua_node/bin/node\"",
+      "args = [\"/Users/apple/.codex/skills/smart-hardware-engineer/she-mcp/dist/index.js\"]",
+      "",
+      "[mcp_servers.she-jlceda.env]",
+      "SHE_GW_URL = \"ws://127.0.0.1:8766/she\"",
+      "# SHE_ALLOW_EVAL = \"1\"   # 仅调试逃生舱时开启"
+    ],
+    "gateway_ws": "ws://127.0.0.1:8766/she",
+    "build": "双击 安装-she-mcp.command（she-mcp: npm install && npm run build → dist/index.js；扩展: 基于 pro-api-sdk 构建 .eext）",
+    "install_extension": "JLCEDA 高级 → 扩展管理器 → 导入 .eext；开启『外部交互权限』；点『SHE 网关 → 启动网关』（每会话一次）"
+  },
+  "health_check": {
+    "tool": "jlceda_status",
+    "ok_when": "connected:true（扩展网关已连入）",
+    "note": "connected:false → JLCEDA 里点『启动网关』，或检查外部交互权限"
+  },
+  "app": {
+    "macos_app": "/Applications/嘉立创EDA(专业版).app",
+    "process_name": "LCEDA-Pro"
+  }
+}

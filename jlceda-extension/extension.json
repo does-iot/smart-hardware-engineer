@@ -1,0 +1,46 @@
+{
+  "name": "she-control-gateway",
+  "uuid": "",
+  "displayName": "SHE 控制网关",
+  "description": "为 smart-hardware-engineer 提供 WebSocket 控制网关：在编辑器上下文执行白名单命令并回读结果",
+  "version": "0.1.0",
+  "publisher": "smart-hardware-engineer",
+  "engines": {
+    "eda": "^2.3.0"
+  },
+  "license": "Apache-2.0",
+  "categories": "Other",
+  "keywords": ["AI", "gateway", "websocket", "automation"],
+  "images": {
+    "logo": "./images/logo.png"
+  },
+  "homepage": "https://prodocs.lceda.cn/cn/api/guide/",
+  "bugs": "https://lceda.cn/page/feedback?originPage=other",
+  "activationEvents": {},
+  "_comment_permissions": "SYS_WebSocket 的 register/send/close 需要扩展的外部交互权限，否则始终 throw。键名以官方扩展管理器/extension-json 文档为准。TODO(verify-live): 确认确切字段名（externalInteraction / permissions.websocket 等）。",
+  "permissions": {
+    "externalInteraction": true
+  },
+  "entry": "./dist/index",
+  "dependentExtensions": {},
+  "headerMenus": {
+    "home": [
+      { "id": "SHE", "title": "SHE 网关", "menuItems": [
+        { "id": "start", "title": "启动网关", "registerFn": "startGateway" },
+        { "id": "stop", "title": "停止网关", "registerFn": "stopGateway" }
+      ]}
+    ],
+    "sch": [
+      { "id": "SHE", "title": "SHE 网关", "menuItems": [
+        { "id": "start", "title": "启动网关", "registerFn": "startGateway" },
+        { "id": "stop", "title": "停止网关", "registerFn": "stopGateway" }
+      ]}
+    ],
+    "pcb": [
+      { "id": "SHE", "title": "SHE 网关", "menuItems": [
+        { "id": "start", "title": "启动网关", "registerFn": "startGateway" },
+        { "id": "stop", "title": "停止网关", "registerFn": "stopGateway" }
+      ]}
+    ]
+  }
+}

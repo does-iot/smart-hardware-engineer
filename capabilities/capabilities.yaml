@@ -1,0 +1,145 @@
+# 能力清单（自知之明）。capability_audit.py 体检后回写 last_audit。
+# maturity: solid / partial / experimental / missing
+# 见 references/15-capability-self-extension.md
+
+version: 1
+last_audit: null            # 由 capability_audit.py 写入 ISO 时间
+
+capabilities:
+  - id: requirements-clarify
+    name: 需求澄清与方案设计
+    maturity: solid
+    depends_on: []
+    notes: "AskUserQuestion 风格多选澄清；产出 IR.requirements/architecture"
+
+  - id: ir-author-validate
+    name: 代码优先 IR 编写与离线校验
+    maturity: solid
+    depends_on: [python>=3.10]
+    tool: scripts/ir_validate.py
+    notes: "jsonschema 可选；缺失时降级内置检查"
+
+  - id: jlceda-drive-extapi
+    name: 经官方扩展API驱动 JLCEDA
+    maturity: partial
+    depends_on: [jlceda-app, self-built-mcp]
+    notes: "主控制层；经 she-jlceda 的 jlceda_* 工具调 eda.*，按 references/13/21 约定"
+
+  - id: self-built-mcp
+    name: 自研可靠 MCP(she-jlceda) + 扩展网关
+    maturity: solid
+    depends_on: [node>=20.5, jlceda-app]
+    tool: [she-mcp/, jlceda-extension/]
+    notes: "唯一 JLCEDA 通道(已安装 2026-06-16)。多路复用(无队头阻塞)+硬超时+读写慢在线分道+每写回读+离线选型缓存。健康用 jlceda_status。见 references/21。老 jlceda-mcp/easyeda-copilot 已删除。"
+
+  - id: jlceda-self-extension
+    name: 自建控制扩展(WebSocket网关)
+    maturity: solid
+    depends_on: [node>=20.5, jlceda-app]
+    tool: jlceda-extension/
+    notes: "she-mcp 的 JLCEDA 侧网关；跑在 eda 上下文、dial 进 she-mcp 的监听口(SYS_WebSocket 只能做客户端)"
+
+  - id: schematic-design
+    name: 原理图设计(连通+可读)
+    maturity: partial
+    depends_on: [jlceda-drive-extapi]
+    notes: "知识见 references/05；版面经验已入 L1"
+
+  - id: high-level-encapsulation
+    name: 高层封装(本地计算,减token)
+    maturity: solid
+    depends_on: [self-built-mcp]
+    tool: [she-mcp/src/layout.ts, she-mcp/src/geometry.ts, she-mcp/src/composites.ts]
+    notes: "纯本地算几何+坐标,模型只给核心参数。10个复合工具:sch_autoPlace(分区+分页+避图框)/pcb_boardOutline(常见板框+机械孔)/pcb_arrange/pcb_viaStitch/pcb_copperPour/lib_resolveBom/mfg_exportAll/pcb_applyRules/dmt_open/menu。新原语 pcb.createOutline/copperArea。布局/几何纯函数已离线自测(0重叠/0越界/0入keepout)。见 references/22。"
+
+  - id: api-menu-and-logging
+    name: API驱动菜单/开文档 + 日志可观测
+    maturity: solid
+    depends_on: [self-built-mcp]
+    tool: [she-mcp/src/composites.ts, she-mcp/src/logger.ts]
+    notes: "根因:JLCEDA是Electron套壳(菜单/项目树Web渲染)+computer-use在本机HiDPI坐标错位→像素点不可靠。改用 jlceda_dmt_open/jlceda_menu 经 eda API 开文档/菜单(回读确认)。日志:扩展经__log__上报+she-mcp logger落盘~/.codex/.../she-gateway.log,jlceda_logs读取(source=eda/mcp)。logger已离线自测(写盘+过滤OK)。仅importChanges'应用修改'模态仍按Return。见 references/23。"
+
+  - id: pcb-plan-place-route
+    name: PCB 规划/布局/布线
+    maturity: partial
+    depends_on: [jlceda-drive-extapi]
+    notes: "知识见 references/07-09；旧经验已入 L1/pcb.md"
+
+  - id: autoroute
+    name: 自动布线
+    maturity: partial
+    depends_on: [jlceda-app]
+    optional: [freerouting]
+    notes: "JLCEDA 内置优先；freerouting 为备用，结果须回导校验"
+
+  - id: manufacturing-export
+    name: 制造文件导出与投板评审
+    maturity: partial
+    depends_on: [jlceda-drive-extapi]
+    notes: "最短导出调用；UTF-8 打包；不擅自下单"
+
+  - id: firmware
+    name: 固件构建/调试
+    maturity: experimental
+    depends_on: [toolchain-per-mcu]
+    notes: "按目标 MCU 装工具链；缺则走能力填补协议"
+
+  - id: import-pdf-schematic
+    name: 导入 PDF 原理图（输入适配器）
+    maturity: partial
+    depends_on: [python>=3.10]
+    optional: [pymupdf, pdfplumber, poppler-utils, sina]
+    tool: scripts/pdf_schematic_ingest.py
+    notes: "抽取证据+草稿IR；连接靠视觉重建；高精度可装 SINA。见 references/17"
+
+  - id: import-brd-board
+    name: 读取 .brd 板文件（输入适配器）
+    maturity: partial
+    depends_on: [python>=3.10]
+    optional: [openallegroparser, cadence-extracta]
+    tool: scripts/brd_reader.py
+    notes: "Eagle XML 直接解析；Allegro 二进制走转换/FOSS。见 references/18"
+
+  - id: memory-system
+    name: 分层记忆与蒸馏
+    maturity: solid
+    depends_on: [python>=3.10]
+    tool: [scripts/memory_index.py, scripts/memory_distill.py]
+
+  - id: eda-doctor
+    name: 一键环境自愈入口(傻瓜模式)
+    maturity: solid
+    depends_on: [jlceda-app]
+    tool: scripts/eda_doctor.py
+    notes: "Codex 唯一环境命令：探测→去抖→分级自愈→copilot降级→READY/READY_DEGRADED/BLOCKED 单一结论+写 eda_state.json。见 references/19"
+
+  - id: eda-cdp-eval
+    name: CDP 直连 JLCEDA(无中间件通道)
+    maturity: experimental
+    depends_on: [jlceda-app, cdp-9222]
+    tool: scripts/cdp_eval.py
+    notes: "8765/8787 都 down 时经 CDP 9222 直连 JLCEDA 执行 eda.* ；需 --probe 确认 global eda 可见。见 references/19"
+
+  - id: eda-recovery
+    name: EDA 环境硬复位(杀死+重启)
+    maturity: solid
+    depends_on: [jlceda-app]
+    tool: scripts/eda_recover.py
+    notes: "doctor 的底层；恢复 CDP9222 与 copilot8787；不误杀 jlceda-mcp hub；需 --sole-user。见 references/19"
+
+  - id: controlled-experiment
+    name: 受控试验(快照/回滚)
+    maturity: solid
+    tool: scripts/checkpoint.py
+
+known_gaps:
+  - "ir_to_jlceda 驱动需对接活动 JLCEDA 实现并验证幂等"
+  - "自建扩展网关协议(端口/消息格式)需定稿并与 driver 对齐"
+  - "稳定 NC 原语未验证，暂用 NC_* 网桩兜底"
+  - "固件工具链按 MCU 现装现验"
+
+self_extension_policy:
+  install_global_requires_user_confirm: true
+  prefer_offline_clone_then_minimal_install: true
+  untrusted_sources: forbidden
+  every_internalized_capability: "登记本文件 + 写 L0 记忆 + 留回滚记录"

@@ -1,0 +1,13 @@
+{
+  "_comment": "EDA 硬复位/自愈配置示例。复制到 ~/.codex/smart-hardware-engineer/recovery.json 并按实际填写。见 references/19。eda_doctor 首跑会自动生成本文件模板。",
+  "project": "/Users/apple/Documents/LCEDA-Pro/projects/your_project.eprj2",
+  "tree_document_text": "你的原理图或PCB在项目树里的可见名称",
+  "copilot_launch": "",
+  "_copilot_launch_help": "必须留空！8787 由 Codex 托管的 easyeda-copilot MCP 绑定；独立启动 easyeda-copilot-mcp 会抢端口（报 'Another easyeda-copilot-mcp process may already be using this port'）。8787/8765 down 的正解=重启 Codex；被占住先跑 eda_doctor.py --cleanup-ports。",
+  "copilot_health_url": "",
+  "_copilot_health_help": "可选：copilot 健康检查 URL；留空则用端口监听判定。",
+  "projects_dir": "~/Documents/LCEDA-Pro/projects",
+  "_projects_dir_help": "JLCEDA 工程目录。CDP 在线时 doctor 会从窗口标题把当前打开的工程自动记入 project（跨工程免手动维护）。",
+  "sole_user": true,
+  "auto_heal": true
+}

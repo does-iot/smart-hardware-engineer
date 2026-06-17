@@ -1,0 +1,34 @@
+{
+  "name": "she-jlceda-mcp",
+  "version": "0.1.0",
+  "description": "Reliable self-built MCP stdio server for JLCEDA — request multiplexing, per-call hard timeouts, auto-reconnect + heartbeat, and lane isolation to eliminate the head-of-line blocking of the stock jlceda-mcp.",
+  "type": "module",
+  "bin": {
+    "she-jlceda-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "prepare": "tsc"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.11.0",
+    "@types/ws": "^8.5.10"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "private": true
+}

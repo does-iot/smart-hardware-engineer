@@ -1,0 +1,35 @@
+interface:
+  display_name: "Smart Hardware Engineer（智能硬件工程师）"
+  short_description: "自然语言→嘉立创EDA 原理图/PCB/布线/制造文件/固件，代码优先 + 自治验证闭环 + 分层记忆 + 能力自扩展"
+  default_prompt: "Use $smart-hardware-engineer to turn my hardware requirements into a connected JLCEDA schematic, routed PCB, DRC/ERC-clean manufacturing files, and Chinese production notes. Clarify only must-have boundaries first, propose a design for my confirmation, then execute unattended with verification gates."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "she-jlceda"
+      description: "唯一 JLCEDA 通道：自研可靠 MCP（she-mcp）↔ JLCEDA 扩展网关。请求多路复用(无队头阻塞)+硬超时+读写慢在线分道+每写回读+离线优先选型。jlceda_* 工具。见 references/21。"
+      transport: "stdio"
+    - type: "mcp"
+      value: "computer-use"
+      description: "可选：启动 JLCEDA、激活可编辑页、点'应用修改'、读 DRC 面板等 GUI 兜底"
+      transport: "stdio"
+
+# she-jlceda 由两部分组成（见 references/21 + she-mcp/README.md + jlceda-extension/README.md）：
+#   1) she-mcp/          Codex 启动的 stdio MCP，监听 ws://127.0.0.1:8766/she
+#   2) jlceda-extension/ 导入 JLCEDA 的 .eext 网关，跑在 eda 上下文、dial 进 she-mcp
+# 老的 jlceda-mcp / easyeda-copilot 已替换并删除（2026-06-16）。
+
+runtime:
+  scripts_dir: "scripts"          # 校验/驱动/桥接/记忆/能力/快照
+  references_dir: "references"    # 专业知识库 + design-blocks
+  ir_schema: "ir/schema/design_ir.schema.json"
+  memory_dir: "memory"            # L0/L1/L2 + INDEX + schema
+  capabilities: "capabilities/capabilities.yaml"
+  requirements:
+    python: ">=3.10"
+    node: ">=20.5.0"             # 构建 JLCEDA 扩展所需（官方要求）
+
+policy:
+  allow_implicit_invocation: true
+  order_boundary: "可自动化到订单评审为止；提交/付款/使用账户凭证需用户显式确认。"
+  install_boundary: "安装到全局 Codex 配置前需用户确认；运行中默认先离线克隆/检查再装最小可信工具。"
